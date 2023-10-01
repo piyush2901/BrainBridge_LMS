@@ -4,7 +4,7 @@ function LandingPage() {
   return (
     <div className='h-screen'>
       <nav className='flex gap-[1000px] items-center pr-[200px] shadow-sm'>
-        <img src='../logos/brainbridgelogo.jpg' alt='logo' />
+        <img src='.././logos/brainbridgelogo.jpg' alt='logo' />
         <div className='flex gap-10'>
           <Link to={"login"}>
             <button className='px-8 py-2 bg-red-100 rounded-md text-red-600'>
@@ -39,7 +39,7 @@ function LandingPage() {
           <div className='h-[600px] w-[600px] bg-gradient-to-br from-red-700 to-red-50 rounded-full relative'>
             <img
               className='w-[1400px] h-[400px] absolute top-[90px] left-[90px] rounded-md opacity-60'
-              src='../images/landing-page.png'
+              src='.././Images/landing-page.png'
               alt='landingPage'
             />
           </div>

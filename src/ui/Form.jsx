@@ -13,7 +13,7 @@ function Form({type}) {
       </div>
       <div className='flex flex-col gap-2 justify-center py-[50px]'>
         <div className='flex justify-center'>
-          <img src='../logos/brainbridgelogo.jpg' alt='logo' />
+          <img src='.././logos/brainbridgelogo.jpg' alt='logo' />
         </div>
 
         <div className='flex justify-center flex-col items-center gap-6 p-[30px] '>
@@ -105,7 +105,7 @@ function Form({type}) {
                   <div className='flex gap-[100px] items-center py-3 px-2'>
                     <img
                       className='w-[35px] h-[35px]'
-                      src='../Images/googleicon.png'
+                      src='.././Images/googleicon.png'
                       alt='google-logo'
                     />
                     <span className='text-blue-400'>Continue with google</span>
@@ -115,7 +115,7 @@ function Form({type}) {
                   <div className='flex gap-[100px] items-center py-3 px-2  '>
                     <img
                       className='w-[35px] h-[35px]'
-                      src='../Images/facebookicon.png'
+                      src='.././Images/facebookicon.png'
                       alt='google-logo'
                     />
                     <span className='text-blue-400'>
