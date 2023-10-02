@@ -10,7 +10,7 @@ import Dashboard from "./pages/Dashboard";
 const queryClient = new QueryClient({
   defaultOptions: {
     queries: {
-      stale: 60 * 1000,
+      stale: 0,
     },
   },
 });

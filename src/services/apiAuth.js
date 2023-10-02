@@ -25,21 +25,30 @@ export async function login({email, password}) {
 }
 
 export async function signInWithGoogle() {
-  return new Promise(async (resolve, reject) => {
-    const {data, error} = await supabase.auth.signInWithOAuth({
-      provider: "google",
-      options: {
-        queryParams: {
-          access_type: "offline",
-          prompt: "consent",
-        },
+  const {data, error} = await supabase.auth.signInWithOAuth({
+    provider: "google",
+    options: {
+      queryParams: {
+        access_type: "offline",
+        prompt: "consent",
       },
-    });
-
-    if (error) {
-      reject(error);
-    } else {
-      resolve(data);
-    }
+    },
   });
+}
+
+export async function signInWithFacebook() {
+  const {data, error} = await supabase.auth.signInWithOAuth({
+    provider: "facebook",
+    options: {
+      queryParams: {
+        access_type: "offline",
+        prompt: "consent",
+      },
+    },
+  });
+}
+
+export async function logout() {
+  const {error} = await supabase.auth.signOut();
+  if (error) throw new Error(error.message);
 }

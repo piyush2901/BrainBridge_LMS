@@ -5,6 +5,7 @@ import {useForm} from "react-hook-form";
 import {useSignup} from "../features/authentication/useSignup";
 import {useLogin} from "../features/authentication/useLogin";
 import {useGoogleAuth} from "../features/authentication/useGoogleAuth";
+import {useFacebookAuth} from "../features/authentication/useFacebookAuth";
 
 function Form({type}) {
   const [student, setStudent] = useState(true);
@@ -14,6 +15,7 @@ function Form({type}) {
   const {login, isLoading: isLoadingLogin} = useLogin();
   const {register, handleSubmit, setValue, reset} = useForm();
   const {googleAuth, isLoading} = useGoogleAuth();
+  const {facebookAuth, isLoading: isLoadingFacebook} = useFacebookAuth();
   const active = (student && "student") || (instructor && "instructor");
 
   useEffect(() => {
@@ -52,6 +54,10 @@ function Form({type}) {
 
   function handleGoogleAuth() {
     googleAuth();
+  }
+
+  function handleFacebookAuth() {
+    facebookAuth();
   }
 
   const onSubmit = type === "login" ? onSubmitLogin : onSubmitSignup;
@@ -190,7 +196,9 @@ function Form({type}) {
                     <span className='text-blue-400'>Continue with google</span>
                   </div>
                 </button>
-                <button className='border-[2px] border-blue-500 rounded-md'>
+                <button
+                  onClick={handleFacebookAuth}
+                  className='border-[2px] border-blue-500 rounded-md'>
                   <div className='flex gap-[100px] items-center py-3 px-2  '>
                     <img
                       className='w-[35px] h-[35px]'

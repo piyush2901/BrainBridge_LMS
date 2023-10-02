@@ -10,7 +10,7 @@ export function useLogin() {
     onSuccess: (user) => {
       console.log(user);
       toast.success("Successfully logged in!");
-      navigate("/dashboard");
+      navigate("/dashboard", {replace: true});
     },
     onError: (err) => {
       toast.error("Provided email or password is incorrect");
