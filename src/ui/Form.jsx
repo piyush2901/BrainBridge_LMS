@@ -1,9 +1,61 @@
-import {useState} from "react";
+import {useState, useEffect} from "react";
 import {Link} from "react-router-dom";
+import supabase from "../services/supabase";
+import {useForm} from "react-hook-form";
+import {useSignup} from "../features/authentication/useSignup";
+import {useLogin} from "../features/authentication/useLogin";
+import {useGoogleAuth} from "../features/authentication/useGoogleAuth";
 
 function Form({type}) {
-  const [student, setStudent] = useState(false);
+  const [student, setStudent] = useState(true);
   const [instructor, setInstructor] = useState(false);
+
+  const {signUp, isLoading: isLoadingSingUp} = useSignup();
+  const {login, isLoading: isLoadingLogin} = useLogin();
+  const {register, handleSubmit, setValue, reset} = useForm();
+  const {googleAuth, isLoading} = useGoogleAuth();
+  const active = (student && "student") || (instructor && "instructor");
+
+  useEffect(() => {
+    const session = supabase.auth.session;
+    if (session) {
+      console.log("User details:", session.user);
+
+      // If needed, you can capture the Google provider token here.
+      const providerToken = session.provider_token;
+      if (providerToken) {
+        console.log("Provider Token:", providerToken);
+
+        // Store this token appropriately based on your application's needs.
+      }
+    }
+  }, []);
+
+  function onSubmitSignup({email, password, type}) {
+    signUp(
+      {email, password, type},
+      {
+        onSuccess: reset,
+      }
+    );
+  }
+
+  function onSubmitLogin({email, password}) {
+    console.log(email, password);
+    login(
+      {email, password},
+      {
+        onSuccess: reset,
+      }
+    );
+  }
+
+  function handleGoogleAuth() {
+    googleAuth();
+  }
+
+  const onSubmit = type === "login" ? onSubmitLogin : onSubmitSignup;
+
   return (
     <div>
       <div className='p-[30px]'>
@@ -32,6 +84,7 @@ function Form({type}) {
                   onClick={() => {
                     setInstructor(false);
                     setStudent(true);
+                    setValue("type", "student");
                   }}
                   className={
                     student
@@ -44,6 +97,7 @@ function Form({type}) {
                   onClick={() => {
                     setInstructor(true);
                     setStudent(false);
+                    setValue("type", "instructor");
                   }}
                   className={
                     instructor
@@ -54,23 +108,36 @@ function Form({type}) {
                 </button>
               </div>
             </div>
-            <form className='flex flex-col gap-6'>
+            <form
+              onSubmit={handleSubmit(onSubmit)}
+              className='flex flex-col gap-6'>
               <div className='flex flex-col '>
-                <label className='pl-1 text-slate-500'>Email</label>
+                <label className='pl-1 text-slate-500' htmlFor='email'>
+                  Email
+                </label>
 
                 <input
                   className='border-2 py-2 px-4 rounded-md'
                   type='email'
                   placeholder='Enter your email'
+                  id='email'
+                  {...register("email", {required: "This field is required"})}
                 />
               </div>
               <div className='flex flex-col '>
-                <label className='pl-1 text-slate-500'>Password</label>
+                <label className='pl-1 text-slate-500' htmlFor='password'>
+                  Password
+                </label>
 
                 <input
                   className='border-2 py-2 px-4 rounded-md mb-2'
                   type='password'
                   placeholder='Enter your password'
+                  autoComplete='username'
+                  id='password'
+                  {...register("password", {
+                    required: "This field is required",
+                  })}
                 />
                 {type === "login" && (
                   <Link>
@@ -80,11 +147,21 @@ function Form({type}) {
                   </Link>
                 )}
               </div>
-              <div className='flex gap-3'>
-                <input className='mb-[-10px]' type='checkbox' />
-                <span className='mb-[-10px]'>Remember me</span>
-              </div>
+              {type === "login" && (
+                <div className='flex gap-3'>
+                  <input className='mb-[-10px]' type='checkbox' />
+                  <span className='mb-[-10px]'>Remember me</span>
+                </div>
+              )}
+
               <div>
+                <input
+                  type='hidden'
+                  value={`${active}`}
+                  {...register("type", {
+                    required: "This field is required",
+                  })}
+                />
                 <button className='border-1 px-[220px] bg-blue-700 rounded-md py-2 text-white'>
                   {type === "login" ? "Login" : "Create Account"}
                 </button>
@@ -101,7 +178,9 @@ function Form({type}) {
                 --------------------------------or--------------------------------
               </p>
               <div className='flex flex-col gap-5'>
-                <button className='border-[2px] border-blue-500 rounded-md'>
+                <button
+                  onClick={handleGoogleAuth}
+                  className='border-[2px] border-blue-500 rounded-md'>
                   <div className='flex gap-[100px] items-center py-3 px-2'>
                     <img
                       className='w-[35px] h-[35px]'
