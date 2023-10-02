@@ -18,20 +18,20 @@ function Form({type}) {
   const {facebookAuth, isLoading: isLoadingFacebook} = useFacebookAuth();
   const active = (student && "student") || (instructor && "instructor");
 
-  useEffect(() => {
-    const session = supabase.auth.session;
-    if (session) {
-      console.log("User details:", session.user);
+  // useEffect(() => {
+  //   const session = supabase.auth.session;
+  //   if (session) {
+  //     console.log("User details:", session.user);
 
-      // If needed, you can capture the Google provider token here.
-      const providerToken = session.provider_token;
-      if (providerToken) {
-        console.log("Provider Token:", providerToken);
+  //     // If needed, you can capture the Google provider token here.
+  //     const providerToken = session.provider_token;
+  //     if (providerToken) {
+  //       console.log("Provider Token:", providerToken);
 
-        // Store this token appropriately based on your application's needs.
-      }
-    }
-  }, []);
+  //       // Store this token appropriately based on your application's needs.
+  //     }
+  //   }
+  // }, []);
 
   function onSubmitSignup({email, password, type}) {
     signUp(
@@ -53,6 +53,7 @@ function Form({type}) {
   }
 
   function handleGoogleAuth() {
+    console.log("googleAuth");
     googleAuth();
   }
 
@@ -146,7 +147,7 @@ function Form({type}) {
                   })}
                 />
                 {type === "login" && (
-                  <Link>
+                  <Link to={"/password-recovery"}>
                     <span className='text-sm text-blue-400 pl-2'>
                       Forgot Password?
                     </span>

@@ -6,6 +6,8 @@ import {QueryClient, QueryClientProvider} from "@tanstack/react-query";
 import {ReactQueryDevtools} from "@tanstack/react-query-devtools";
 import {Toaster} from "react-hot-toast";
 import Dashboard from "./pages/Dashboard";
+import PasswordRecovery from "./pages/PasswordRecovery";
+import UpdateCredentials from "./pages/UpdateCredentials";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -25,6 +27,8 @@ function App() {
           <Route path='login' element={<Login />} />
           <Route path='signup' element={<Signup />} />
           <Route path='dashboard' element={<Dashboard />} />
+          <Route path='password-recovery' element={<PasswordRecovery />} />
+          <Route path='update-credentials' element={<UpdateCredentials />} />
         </Routes>
       </BrowserRouter>
       <Toaster

@@ -52,3 +52,19 @@ export async function logout() {
   const {error} = await supabase.auth.signOut();
   if (error) throw new Error(error.message);
 }
+
+export async function passwordReset(email) {
+  console.log(email);
+  const {data, error} = await supabase.auth.resetPasswordForEmail(email);
+  if (error) throw new Error(error.message);
+}
+
+export async function updateCredenitals(email, password) {
+  const {data, error} = await supabase.auth.updateUser({
+    email: email,
+    password: password,
+  });
+  if (error) throw new Error(error.message);
+
+  return data;
+}

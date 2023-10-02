@@ -9,7 +9,7 @@ export function useSingOut() {
     mutationFn: logout,
     onSuccess: () => {
       toast.success("User successfully signed out");
-      navigate("/", {replace: true});
+      navigate("/");
     },
   });
 
