@@ -1,4 +1,4 @@
-import {BrowserRouter, Route, Routes} from "react-router-dom";
+import {BrowserRouter, Navigate, Route, Routes} from "react-router-dom";
 import LandingPage from "./pages/LandingPage";
 import Login from "./pages/Login";
 import Signup from "./pages/Signup";
@@ -8,6 +8,13 @@ import {Toaster} from "react-hot-toast";
 import Dashboard from "./pages/Dashboard";
 import PasswordRecovery from "./pages/PasswordRecovery";
 import UpdateCredentials from "./pages/UpdateCredentials";
+import AppLayout from "./pages/AppLayout";
+import Assignments from "./pages/Assignments";
+import Schedule from "./pages/Schedule";
+import ChatBox from "./pages/ChatBox";
+import Settings from "./pages/Settings";
+import Courses from "./pages/Courses";
+import PageNotFound from "./pages/PageNotFound";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -26,7 +33,17 @@ function App() {
           <Route index path='/' element={<LandingPage />} />
           <Route path='login' element={<Login />} />
           <Route path='signup' element={<Signup />} />
-          <Route path='dashboard' element={<Dashboard />} />
+          <Route element={<AppLayout />}>
+            <Route index element={<Navigate replace to='dashboard' />}></Route>
+            <Route path='dashboard' element={<Dashboard />} />
+            <Route path='courses' element={<Courses />}></Route>
+            <Route path='assignment' element={<Assignments />}></Route>
+            <Route path='schedule' element={<Schedule />}></Route>
+            <Route path='chatbox' element={<ChatBox />}></Route>
+            <Route path='settings' element={<Settings />}></Route>
+            <Route path='*' element={<PageNotFound />}></Route>
+          </Route>
+
           <Route path='password-recovery' element={<PasswordRecovery />} />
           <Route path='update-credentials' element={<UpdateCredentials />} />
         </Routes>

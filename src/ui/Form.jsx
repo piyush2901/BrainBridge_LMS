@@ -43,7 +43,6 @@ function Form({type}) {
   }
 
   function onSubmitLogin({email, password}) {
-    console.log(email, password);
     login(
       {email, password},
       {
@@ -53,7 +52,6 @@ function Form({type}) {
   }
 
   function handleGoogleAuth() {
-    console.log("googleAuth");
     googleAuth();
   }
 

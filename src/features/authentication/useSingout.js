@@ -10,6 +10,7 @@ export function useSingOut() {
     onSuccess: () => {
       toast.success("User successfully signed out");
       navigate("/");
+      localStorage.removeItem("userSession");
     },
   });
 
