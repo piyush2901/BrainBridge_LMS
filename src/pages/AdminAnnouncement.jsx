@@ -1,16 +1,15 @@
-import {useState} from "react";
 import {useAdminAnnouncements} from "../features/announcements/useAdminAnnouncements";
-import dateFormat from "../ui/dateFormatter";
+
 import Spinner from "../utils/Spinner";
 import {useMutation, useQueryClient} from "@tanstack/react-query";
 import {createAnnouncements} from "../services/announcements/createAnnouncements";
 import {toast} from "react-hot-toast";
-import AdminAssg from "../ui/AdminAssg";
+
+import {deleteAdminAnnouncements} from "../features/announcements/useDeleteAnnouncements";
+import AdminAnnoun from "../ui/AdminAnnoun";
 
 function AdminAnnouncement() {
   const {adminAnnouncements, isLoading} = useAdminAnnouncements();
-  const [approve, setApprove] = useState(false);
-  const [deny, setDeny] = useState(false);
 
   const queryClient = useQueryClient();
   const {mutate} = useMutation({
@@ -24,6 +23,17 @@ function AdminAnnouncement() {
     },
   });
 
+  const {mutate: deleteAnnouncementsAdmin} = useMutation({
+    mutationFn: deleteAdminAnnouncements,
+    onSuccess: () => {
+      toast.success("Announcement was denied by the admin");
+      queryClient.invalidateQueries({queryKey: ["adminAnnouncement"]});
+    },
+    onError: (err) => {
+      toast.error("There was error processing the request");
+    },
+  });
+
   if (isLoading) return <Spinner />;
 
   return (
@@ -31,14 +41,18 @@ function AdminAnnouncement() {
       <h1 className='text-xl font-bold text-center'>Approve Announcements</h1>
       <div>
         {adminAnnouncements.map((announcement) => (
-          <AdminAssg announcement={announcement} mutate={mutate} />
+          <AdminAnnoun
+            announcement={announcement}
+            mutate={mutate}
+            adminDeny={deleteAnnouncementsAdmin}
+          />
         ))}
       </div>
     </div>
   );
 }
 
-// export default AdminAnnouncement;
+export default AdminAnnouncement;
 
 // import {useState} from "react";
 // import {useAdminAnnouncements} from "../features/announcements/useAdminAnnouncements";
@@ -132,4 +146,4 @@ function AdminAnnouncement() {
 //   );
 // }
 
-export default AdminAnnouncement;
+// export default AdminAnnouncement;

@@ -7,6 +7,7 @@ import {useForm} from "react-hook-form";
 import {useMutation, useQueryClient} from "@tanstack/react-query";
 import {createAdminAnnouncements} from "../services/announcements/createAnnouncements";
 import {toast} from "react-hot-toast";
+import {deleteAnnouncements} from "../features/announcements/useDeleteAnnouncements";
 
 function InstructorAnnouncement() {
   const {announcements, isLoading} = useAnnouncements();
@@ -26,7 +27,18 @@ function InstructorAnnouncement() {
     },
   });
 
-  function handleAssignment(data) {
+  const {mutate: deleteAnnouncement} = useMutation({
+    mutationFn: deleteAnnouncements,
+    onSuccess: () => {
+      toast.success("Announcement was successfully deleted");
+      queryClient.invalidateQueries({queryKey: ["announcement"]});
+    },
+    onError: (err) => {
+      toast.error("There was an error deleting the announcement");
+    },
+  });
+
+  function handleAnnouncement(data) {
     mutate(data);
   }
 
@@ -43,15 +55,24 @@ function InstructorAnnouncement() {
             {announcement.title}
           </h1>
           <h2 className='text-md font-semibold mb-3'>{announcement.course}</h2>
-          <p>
-            created on:
-            <br />
-            {dateFormat(announcement.created_at)}
-          </p>
+          <div className='flex gap-[900px]'>
+            <p>
+              created on:
+              <br />
+              {dateFormat(announcement.created_at)}
+            </p>
+            <button
+              onClick={() => {
+                deleteAnnouncement(announcement.id);
+              }}
+              className='py-2 px-4 rounded-md bg-red-500'>
+              Delete
+            </button>
+          </div>
         </div>
       ))}
       {showForm && (
-        <form onSubmit={handleSubmit(handleAssignment)}>
+        <form onSubmit={handleSubmit(handleAnnouncement)}>
           <h1 className='text-center text-lg mb-4 font-bold'>
             New announcement
           </h1>

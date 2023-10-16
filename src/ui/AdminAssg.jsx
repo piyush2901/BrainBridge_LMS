@@ -1,20 +1,21 @@
 import {useState} from "react";
 import dateFormat from "./dateFormatter";
 
-function AdminAssg({announcement, mutate}) {
+function AdminAssg({assignment, mutate, adminDeny}) {
   const [approve, setApprove] = useState(false);
   const [deny, setDeny] = useState(false);
   return (
     <div
-      key={announcement.id}
+      key={assignment.id}
       className='flex flex-col gap-3 mb-7 shadow-md p-[20px]'>
-      <h2 className='font-bold text-xl'>{announcement.title}</h2>
-      <h3 className='text-sl font-semibold'>{announcement.course}</h3>
-      <p className='w-3/5'>{announcement.description}</p>
+      <h2 className='font-bold text-xl'>{assignment.title}</h2>
+      <h3 className='text-sl font-semibold'>{assignment.course}</h3>
+      <p className='w-3/5'>{assignment.description}</p>
+      <p>Due Date : {assignment.dueDate}</p>
       <div className='flex items-center gap-[800px]'>
         <p>
           Posted on: <br />
-          {dateFormat(announcement.created_at)}
+          {dateFormat(assignment.created_at)}
         </p>
         <div className='flex gap-8 text-white'>
           <button
@@ -22,7 +23,7 @@ function AdminAssg({announcement, mutate}) {
             onClick={() => {
               setApprove(true);
               setDeny(false);
-              mutate(announcement);
+              mutate(assignment);
             }}
             className='py-2 px-4 bg-green-500 rounded-lg'>
             Aprrove
@@ -32,6 +33,7 @@ function AdminAssg({announcement, mutate}) {
             onClick={() => {
               setApprove(false);
               setDeny(true);
+              adminDeny(assignment.id);
             }}
             className='py-2 px-4 bg-red-500 rounded-lg'>
             Deny
