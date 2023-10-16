@@ -19,6 +19,7 @@ import InstructorAssignment from "./pages/InstructorAssignment";
 import InstructorAnnouncement from "./pages/InstructorAnnouncement";
 import AdminAnnouncement from "./pages/AdminAnnouncement";
 import AdminAssignments from "./pages/AdminAssignments";
+import ScheduleInstructor from "./pages/ScheduleInstructor";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -57,6 +58,10 @@ function App() {
             <Route
               path='approve_assignments'
               element={<AdminAssignments />}></Route>
+            <Route path='*' element={<PageNotFound />}></Route>
+            <Route
+              path='schedule_instructor'
+              element={<ScheduleInstructor />}></Route>
             <Route path='*' element={<PageNotFound />}></Route>
           </Route>
 

@@ -81,10 +81,20 @@ function AppLayout() {
                   </Link>
                 </div>
               )}
-              {(userType === "student" || userType === "instructor") && (
+              {userType === "student" && (
                 <div className='hover:bg-blue-400 active:bg-blue-400 rounded-md'>
                   <Link
                     to='/schedule'
+                    className='py-3 pl-6 rounded-md flex gap-4 items-center'>
+                    <HiOutlineCalendar />
+                    Schedule
+                  </Link>
+                </div>
+              )}
+              {userType === "instructor" && (
+                <div className='hover:bg-blue-400 active:bg-blue-400 rounded-md'>
+                  <Link
+                    to='/schedule_instructor'
                     className='py-3 pl-6 rounded-md flex gap-4 items-center'>
                     <HiOutlineCalendar />
                     Schedule
