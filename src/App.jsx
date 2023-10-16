@@ -15,6 +15,10 @@ import ChatBox from "./pages/ChatBox";
 import Settings from "./pages/Settings";
 import Courses from "./pages/Courses";
 import PageNotFound from "./pages/PageNotFound";
+import InstructorAssignment from "./pages/InstructorAssignment";
+import InstructorAnnouncement from "./pages/InstructorAnnouncement";
+import AdminAnnouncement from "./pages/AdminAnnouncement";
+import AdminAssignments from "./pages/AdminAssignments";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -41,6 +45,18 @@ function App() {
             <Route path='schedule' element={<Schedule />}></Route>
             <Route path='chatbox' element={<ChatBox />}></Route>
             <Route path='settings' element={<Settings />}></Route>
+            <Route
+              path='create_assignment'
+              element={<InstructorAssignment />}></Route>
+            <Route
+              path='create_announcement'
+              element={<InstructorAnnouncement />}></Route>
+            <Route
+              path='approve_announcements'
+              element={<AdminAnnouncement />}></Route>
+            <Route
+              path='approve_assignments'
+              element={<AdminAssignments />}></Route>
             <Route path='*' element={<PageNotFound />}></Route>
           </Route>
 

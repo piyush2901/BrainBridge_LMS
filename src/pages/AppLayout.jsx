@@ -21,7 +21,7 @@ function AppLayout() {
     singOut();
   }
   return (
-    <div className='grid grid-cols-[350px_1fr] p-[30px] h-full box-border '>
+    <div className='grid grid-cols-[350px_1fr] p-[30px] h-full box-border overflow-scroll'>
       <div className='justify-self-center p-[50px] shadow-md'>
         <div className='flex flex-col gap-10 justify-between'>
           <div>
@@ -41,38 +41,87 @@ function AppLayout() {
                   Dashboard
                 </Link>
               </div>
-              <div className='hover:bg-blue-400 active:bg-blue-400 rounded-md'>
-                <Link
-                  to='/courses'
-                  className='py-3 pl-6 rounded-md flex gap-4 items-center'>
-                  <HiOutlineBookOpen />
-                  My courses
-                </Link>
-              </div>
-              <div className='hover:bg-blue-400 active:bg-blue-400 rounded-md'>
-                <Link
-                  to='/schedule'
-                  className='py-3 pl-6 rounded-md flex gap-4 items-center'>
-                  <HiOutlineCalendar />
-                  Schedule
-                </Link>
-              </div>
-              <div className='hover:bg-blue-400 active:bg-blue-400 rounded-md'>
-                <Link
-                  to='/assignment'
-                  className='py-3 pl-6 rounded-md flex gap-4 items-center'>
-                  <HiOutlineClipboardDocumentList />
-                  Assignments
-                </Link>
-              </div>
-              <div className='hover:bg-blue-400 active:bg-blue-400 rounded-md'>
-                <Link
-                  to='/chatbox'
-                  className='py-3 pl-6 rounded-md flex gap-4 items-center'>
-                  <HiOutlineChatBubbleLeftEllipsis />
-                  Peer Connect
-                </Link>
-              </div>
+              {userType === "instructor" && (
+                <div className='hover:bg-blue-400 active:bg-blue-400 rounded-md'>
+                  <Link
+                    to='/create_announcement'
+                    className='py-3 pl-6  flex gap-4 items-center'>
+                    <HiOutlineSquares2X2 />
+                    Create Announcement
+                  </Link>
+                </div>
+              )}
+              {userType !== "instructor" && userType !== "student" && (
+                <div className='hover:bg-blue-400 active:bg-blue-400 rounded-md'>
+                  <Link
+                    to='/approve_announcements'
+                    className='py-3 pl-6 rounded-md flex gap-4 items-center'>
+                    <HiOutlineBookOpen />
+                    Approve Announcements
+                  </Link>
+                </div>
+              )}
+              {userType !== "instructor" && userType !== "student" && (
+                <div className='hover:bg-blue-400 active:bg-blue-400 rounded-md'>
+                  <Link
+                    to='/approve_assignments'
+                    className='py-3 pl-6 rounded-md flex gap-4 items-center'>
+                    <HiOutlineBookOpen />
+                    Approve Assignments
+                  </Link>
+                </div>
+              )}
+              {(userType === "student" || userType === "instructor") && (
+                <div className='hover:bg-blue-400 active:bg-blue-400 rounded-md'>
+                  <Link
+                    to='/courses'
+                    className='py-3 pl-6 rounded-md flex gap-4 items-center'>
+                    <HiOutlineBookOpen />
+                    My courses
+                  </Link>
+                </div>
+              )}
+              {(userType === "student" || userType === "instructor") && (
+                <div className='hover:bg-blue-400 active:bg-blue-400 rounded-md'>
+                  <Link
+                    to='/schedule'
+                    className='py-3 pl-6 rounded-md flex gap-4 items-center'>
+                    <HiOutlineCalendar />
+                    Schedule
+                  </Link>
+                </div>
+              )}
+              {userType === "student" && (
+                <div className='hover:bg-blue-400 active:bg-blue-400 rounded-md'>
+                  <Link
+                    to='/assignment'
+                    className='py-3 pl-6 rounded-md flex gap-4 items-center'>
+                    <HiOutlineClipboardDocumentList />
+                    Assignments
+                  </Link>
+                </div>
+              )}
+              {userType === "instructor" && (
+                <div className='hover:bg-blue-400 active:bg-blue-400 rounded-md'>
+                  <Link
+                    to='/create_assignment'
+                    className='py-3 pl-6 rounded-md flex gap-4 items-center'>
+                    <HiOutlineClipboardDocumentList />
+                    Create Assignments
+                  </Link>
+                </div>
+              )}
+              {(userType === "student" || userType === "instructor") && (
+                <div className='hover:bg-blue-400 active:bg-blue-400 rounded-md'>
+                  <Link
+                    to='/chatbox'
+                    className='py-3 pl-6 rounded-md flex gap-4 items-center'>
+                    <HiOutlineChatBubbleLeftEllipsis />
+                    Peer Connect
+                  </Link>
+                </div>
+              )}
+
               {userType === "student" && (
                 <div className='hover:bg-blue-400 active:bg-blue-400 rounded-md'>
                   <Link
@@ -83,7 +132,6 @@ function AppLayout() {
                   </Link>
                 </div>
               )}
-
               <div className='hover:bg-blue-400 active:bg-blue-400 rounded-md'>
                 <button
                   onClick={handleSingOut}
