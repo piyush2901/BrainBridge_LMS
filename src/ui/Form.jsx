@@ -33,9 +33,9 @@ function Form({type}) {
   //   }
   // }, []);
 
-  function onSubmitSignup({email, password, type}) {
+  function onSubmitSignup({email, password, type, fullName, department}) {
     signUp(
-      {email, password, type},
+      {email, password, type, fullName, department},
       {
         onSuccess: reset,
       }
@@ -116,6 +116,40 @@ function Form({type}) {
             <form
               onSubmit={handleSubmit(onSubmit)}
               className='flex flex-col gap-6'>
+              {type === "signup" && (
+                <div className='flex flex-col '>
+                  <label className='pl-1 text-slate-500' htmlFor='fullname'>
+                    Full Name
+                  </label>
+
+                  <input
+                    className='border-2 py-2 px-4 rounded-md'
+                    type='text'
+                    placeholder='Enter your Full Name'
+                    id='fullname'
+                    {...register("fullName", {
+                      required: "This field is required",
+                    })}
+                  />
+                </div>
+              )}
+              {type === "signup" && (
+                <div className='flex flex-col '>
+                  <label className='pl-1 text-slate-500' htmlFor='department'>
+                    Course
+                  </label>
+
+                  <input
+                    className='border-2 py-2 px-4 rounded-md'
+                    type='text'
+                    placeholder='Enter your department'
+                    id='department'
+                    {...register("department", {
+                      required: "This field is required",
+                    })}
+                  />
+                </div>
+              )}
               <div className='flex flex-col '>
                 <label className='pl-1 text-slate-500' htmlFor='email'>
                   Email

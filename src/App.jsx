@@ -20,6 +20,9 @@ import InstructorAnnouncement from "./pages/InstructorAnnouncement";
 import AdminAnnouncement from "./pages/AdminAnnouncement";
 import AdminAssignments from "./pages/AdminAssignments";
 import ScheduleInstructor from "./pages/ScheduleInstructor";
+import AdminCourses from "./pages/AdminCourses";
+import Course from "./pages/Course";
+import CourseLayout from "./pages/CourseLayout";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -42,6 +45,16 @@ function App() {
             <Route index element={<Navigate replace to='dashboard' />}></Route>
             <Route path='dashboard' element={<Dashboard />} />
             <Route path='courses' element={<Courses />}></Route>
+            <Route path='courses/:id' element={<CourseLayout />}>
+              <Route index element={<Navigate replace to='home' />}></Route>
+              <Route path='home' element={<Course />}></Route>
+              <Route
+                path='assignments'
+                element={<InstructorAssignment />}></Route>
+              <Route
+                path='announcements'
+                element={<InstructorAnnouncement />}></Route>
+            </Route>
             <Route path='assignment' element={<Assignments />}></Route>
             <Route path='schedule' element={<Schedule />}></Route>
             <Route path='chatbox' element={<ChatBox />}></Route>
@@ -55,10 +68,11 @@ function App() {
             <Route
               path='approve_announcements'
               element={<AdminAnnouncement />}></Route>
+            <Route path='approve_courses' element={<AdminCourses />}></Route>
             <Route
               path='approve_assignments'
               element={<AdminAssignments />}></Route>
-            <Route path='*' element={<PageNotFound />}></Route>
+
             <Route
               path='schedule_instructor'
               element={<ScheduleInstructor />}></Route>

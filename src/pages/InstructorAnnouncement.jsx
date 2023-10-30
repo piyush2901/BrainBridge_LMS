@@ -55,7 +55,7 @@ function InstructorAnnouncement() {
             {announcement.title}
           </h1>
           <h2 className='text-md font-semibold mb-3'>{announcement.course}</h2>
-          <div className='flex gap-[900px]'>
+          <div className='flex gap-[650px]'>
             <p>
               created on:
               <br />

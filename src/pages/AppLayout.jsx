@@ -13,7 +13,7 @@ import {useUser} from "../features/user_information/useUser";
 
 function AppLayout() {
   const {singOut, isLoading: isLoadingSingOut} = useSingOut();
-  const {user, isLoading, type} = useUser();
+  const {user, isLoading, type, fullName, department} = useUser();
 
   const userType = type || "admin";
 
@@ -29,8 +29,8 @@ function AppLayout() {
               <div className='w-[100px] h-[100px] rounded-full bg-slate-300'></div>
             </div>
             <div className='mb-8 ml-[20px]'>
-              <p className='mb-[10px]'>Pragadeesh</p>
-              <p>Computer Science</p>
+              <p className='mb-[10px]'>{fullName}</p>
+              <p>{department}</p>
             </div>
             <div className='flex flex-col gap-4'>
               <div className='hover:bg-blue-400 active:bg-blue-400 rounded-md'>
@@ -58,6 +58,16 @@ function AppLayout() {
                     className='py-3 pl-6 rounded-md flex gap-4 items-center'>
                     <HiOutlineBookOpen />
                     Approve Announcements
+                  </Link>
+                </div>
+              )}
+              {userType !== "instructor" && userType !== "student" && (
+                <div className='hover:bg-blue-400 active:bg-blue-400 rounded-md'>
+                  <Link
+                    to='/approve_courses'
+                    className='py-3 pl-6 rounded-md flex gap-4 items-center'>
+                    <HiOutlineBookOpen />
+                    Approve Courses
                   </Link>
                 </div>
               )}

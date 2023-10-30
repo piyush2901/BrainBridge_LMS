@@ -1,12 +1,14 @@
 import supabase from "./supabase";
 
-export async function signUp({email, password, type}) {
+export async function signUp({email, password, type, fullName, department}) {
   const {data, error} = await supabase.auth.signUp({
     email,
     password,
     options: {
       data: {
         type,
+        fullName,
+        department,
       },
     },
   });

@@ -61,7 +61,7 @@ function InstructorAssignment() {
           </h1>
           <h2 className='text-md font-semibold mb-3'>{assignment.course}</h2>
           <h2>Due Date : {assignment.dueDate}</h2>
-          <div className='flex gap-[900px]'>
+          <div className='flex gap-[650px]'>
             <p>
               created on:
               <br />

@@ -35,6 +35,7 @@ function AdminAnnouncement() {
   });
 
   if (isLoading) return <Spinner />;
+  console.log(adminAnnouncements);
 
   return (
     <div>

@@ -16,5 +16,11 @@ export function useUser() {
     queryFn: getCurrentUser,
   });
 
-  return {isLoading, user, type: user?.user_metadata?.type};
+  return {
+    isLoading,
+    user,
+    type: user?.user_metadata?.type,
+    fullName: user?.user_metadata?.fullName,
+    department: user?.user_metadata?.department,
+  };
 }
