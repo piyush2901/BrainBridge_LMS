@@ -5,21 +5,27 @@ import Spinner from "../utils/Spinner";
 import {useForm} from "react-hook-form";
 
 import {useMutation, useQueryClient} from "@tanstack/react-query";
-import {createAdminAnnouncements} from "../services/announcements/createAnnouncements";
+import {createAnnouncements} from "../services/announcements/createAnnouncements";
 import {toast} from "react-hot-toast";
 import {deleteAnnouncements} from "../features/announcements/useDeleteAnnouncements";
+import {useParams} from "react-router-dom";
+import {useCourses} from "../features/courses/useAdminCourses";
 
 function InstructorAnnouncement() {
+  const {courses, isLoading: isCourseLoading} = useCourses();
   const {announcements, isLoading} = useAnnouncements();
+
   const [showForm, setShowForm] = useState(false);
   const {register, reset, handleSubmit} = useForm();
 
+  const {id} = useParams();
+
   const queryClient = useQueryClient();
   const {mutate} = useMutation({
-    mutationFn: createAdminAnnouncements,
+    mutationFn: createAnnouncements,
     onSuccess: () => {
       toast.success("Announcement was successfully created");
-      queryClient.invalidateQueries({queryKey: ["adminAnnouncement"]});
+      queryClient.invalidateQueries({queryKey: ["announcement"]});
       reset();
     },
     onError: (err) => {
@@ -39,15 +45,24 @@ function InstructorAnnouncement() {
   });
 
   function handleAnnouncement(data) {
+    console.log(data);
     mutate(data);
   }
 
-  if (isLoading) return <Spinner />;
+  if (isLoading || isCourseLoading) return <Spinner />;
+
+  const selectedAnnouncement = courses.filter(
+    (announcement) => announcement.id === Number(id)
+  );
+
+  const announcementMatch = announcements.filter(
+    (announcement) => announcement.course === selectedAnnouncement[0].course
+  );
 
   return (
     <div>
       <h1 className='text-xl font-bold text-center'>Create Announcements</h1>
-      {announcements.map((announcement) => (
+      {announcementMatch.map((announcement) => (
         <div
           key={announcement.id}
           className='shadow-md px-[20px] pt-[20px] pb-[5px] mb-4'>

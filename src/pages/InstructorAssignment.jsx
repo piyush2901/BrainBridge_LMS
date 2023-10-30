@@ -9,21 +9,25 @@ import {useAssignments} from "../features/Assignments/useAssignments";
 import Spinner from "../utils/Spinner";
 import {useMutation, useQueryClient} from "@tanstack/react-query";
 import {toast} from "react-hot-toast";
-import {createAdminAssignments} from "../services/assignments/createAssignments";
+import {createAssignments} from "../services/assignments/createAssignments";
 import {deleteAssignments} from "../features/Assignments/useDeleteAssignments";
+import {useCourses} from "../features/courses/useAdminCourses";
+import {useParams} from "react-router-dom";
 
 function InstructorAssignment() {
+  const {courses, isLoading: isCourseLoading} = useCourses();
   const {assignments, isLoading} = useAssignments();
   const [showForm, setShowForm] = useState(false);
   const [day, setDay] = useState();
   const {register, reset, handleSubmit} = useForm();
+  const {id} = useParams();
 
   const queryClient = useQueryClient();
   const {mutate} = useMutation({
-    mutationFn: createAdminAssignments,
+    mutationFn: createAssignments,
     onSuccess: () => {
       toast.success("Announcement was successfully created");
-      queryClient.invalidateQueries({queryKey: ["adminAnnouncement"]});
+      queryClient.invalidateQueries({queryKey: ["assignment"]});
       reset();
     },
     onError: (err) => {
@@ -35,7 +39,7 @@ function InstructorAssignment() {
     mutationFn: deleteAssignments,
     onSuccess: () => {
       toast.success("Announcement was successfully deleted");
-      queryClient.invalidateQueries({queryKey: ["announcement"]});
+      queryClient.invalidateQueries({queryKey: ["assignment"]});
     },
     onError: (err) => {
       toast.error("There was an error deleting the announcement");
@@ -46,13 +50,22 @@ function InstructorAssignment() {
     mutate(data);
   }
 
-  if (isLoading) return <Spinner />;
-  console.log(assignments);
+  if (isLoading || isCourseLoading) return <Spinner />;
+
+  const selectedAssignment = courses.filter(
+    (assignment) => assignment.id === Number(id)
+  );
+
+  const assignmentMatch = assignments.filter(
+    (assignment) => assignment.course === selectedAssignment[0].course
+  );
+
+  console.log(assignmentMatch);
 
   return (
     <div>
       <h1 className='text-xl font-bold text-center'>Create Assignment</h1>
-      {assignments.map((assignment) => (
+      {assignmentMatch.map((assignment) => (
         <div
           key={assignment.id}
           className='shadow-md px-[20px] pt-[20px] pb-[5px] mb-4'>
