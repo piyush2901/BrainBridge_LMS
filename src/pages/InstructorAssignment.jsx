@@ -13,20 +13,24 @@ import {createAssignments} from "../services/assignments/createAssignments";
 import {deleteAssignments} from "../features/Assignments/useDeleteAssignments";
 import {useCourses} from "../features/courses/useAdminCourses";
 import {useParams} from "react-router-dom";
+import {useUser} from "../features/user_information/useUser";
 
 function InstructorAssignment() {
   const {courses, isLoading: isCourseLoading} = useCourses();
   const {assignments, isLoading} = useAssignments();
+  const [searchAssignment, setSearchAssignment] = useState("");
   const [showForm, setShowForm] = useState(false);
+  const [assignmentSort, setAssignmentSort] = useState("");
   const [day, setDay] = useState();
   const {register, reset, handleSubmit} = useForm();
   const {id} = useParams();
+  const {user, type, isLoading: isUserLoading} = useUser();
 
   const queryClient = useQueryClient();
   const {mutate} = useMutation({
     mutationFn: createAssignments,
     onSuccess: () => {
-      toast.success("Announcement was successfully created");
+      toast.success("Assignment was successfully created");
       queryClient.invalidateQueries({queryKey: ["assignment"]});
       reset();
     },
@@ -38,11 +42,11 @@ function InstructorAssignment() {
   const {mutate: deleteAssgn} = useMutation({
     mutationFn: deleteAssignments,
     onSuccess: () => {
-      toast.success("Announcement was successfully deleted");
+      toast.success("Assignment was successfully deleted");
       queryClient.invalidateQueries({queryKey: ["assignment"]});
     },
     onError: (err) => {
-      toast.error("There was an error deleting the announcement");
+      toast.error("There was an error deleting the assignment");
     },
   });
 
@@ -50,43 +54,95 @@ function InstructorAssignment() {
     mutate(data);
   }
 
-  if (isLoading || isCourseLoading) return <Spinner />;
+  if (isLoading || isCourseLoading || isUserLoading) return <Spinner />;
 
   const selectedAssignment = courses.filter(
     (assignment) => assignment.id === Number(id)
   );
 
-  const assignmentMatch = assignments.filter(
+  let assignmentMatch;
+  assignmentMatch = assignments.filter(
     (assignment) => assignment.course === selectedAssignment[0].course
   );
 
-  console.log(assignmentMatch);
+  const handleAssignmentChange = (event) => {
+    const value = event.target.value;
+    setSearchAssignment(value);
+  };
+
+  let ascendingCourses = [...assignmentMatch].sort(
+    (a, b) => new Date(a.created_at) - new Date(b.created_at)
+  );
+  let descendingCourses = [...assignmentMatch].sort(
+    (a, b) => new Date(b.created_at) - new Date(a.created_at)
+  );
+
+  const handleAssignmentSort = (event) => {
+    setAssignmentSort(event.target.value);
+  };
+
+  if (assignmentSort === "OlNe") {
+    assignmentMatch = descendingCourses;
+  }
+
+  if (assignmentSort === "NeOl") {
+    assignmentMatch = ascendingCourses;
+  }
+
+  if (searchAssignment !== "") {
+    const matchedCourses = assignmentMatch.filter((courseObj) =>
+      courseObj.course.toLowerCase().includes(searchAssignment.toLowerCase())
+    );
+    assignmentMatch = matchedCourses;
+  }
 
   return (
     <div>
-      <h1 className='text-xl font-bold text-center'>Create Assignment</h1>
+      <h1 className='text-xl font-bold text-center mb-6'>
+        {type === "student" ? "Assignment" : "Create Assignment"}
+      </h1>
+      <div className='flex gap-[100px]'>
+        <div>
+          <label className='mr-6'>Search Assignment:</label>
+          <input
+            type='text'
+            className='w-[500px] border-2 mb-6 border-black rounded-md px-4 py-2'
+            placeholder='search course'
+            value={searchAssignment}
+            onChange={handleAssignmentChange}
+          />
+        </div>
+        <select
+          className='border-2 border-black justify-self-start items-self-start px-4 py-2 rounded-lg'
+          value={assignmentSort}
+          onChange={handleAssignmentSort}>
+          <option value='OlNe'>Oldest to Newest</option>
+          <option value='NeOl'>Newest to Oldest</option>
+        </select>
+      </div>
       {assignmentMatch.map((assignment) => (
         <div
           key={assignment.id}
-          className='shadow-md px-[20px] pt-[20px] pb-[5px] mb-4'>
-          <h1 className='text-lg font-bold' font-bold>
-            {assignment.title}
-          </h1>
+          className='shadow-md px-[20px] pt-[20px] pb-[20px] mb-4 '>
+          <h1 className='text-lg font-bold mb-6'>{assignment.title}</h1>
           <h2 className='text-md font-semibold mb-3'>{assignment.course}</h2>
-          <h2>Due Date : {assignment.dueDate}</h2>
-          <div className='flex gap-[650px]'>
+          <div className='mb-6 text-md '>{assignment.description}</div>
+          <h2 className='mb-6'>Due Date : {assignment.dueDate}</h2>
+          <div className='flex gap-[650px] mb-6'>
             <p>
               created on:
               <br />
               {dateFormat(assignment.created_at)}
             </p>
-            <button
-              onClick={() => {
-                deleteAssgn(assignment.id);
-              }}
-              className='py-2 px-4 rounded-md bg-red-500'>
-              Delete
-            </button>
+            {type === "instructor" && (
+              <button
+                onClick={() => {
+                  deleteAssgn(assignment.id);
+                }}
+                className='py-2 px-4 rounded-md bg-red-500'>
+                Delete
+              </button>
+            )}
           </div>
         </div>
       ))}
@@ -151,17 +207,19 @@ function InstructorAssignment() {
           </div>
         </form>
       )}
-      <div className='text-center mt-8'>
-        <button
-          className={
-            showForm
-              ? "py-3 px-10 bg-red-500 w-[500px] rounded-lg text-white"
-              : "py-3 px-10 bg-blue-600 w-[500px] rounded-lg text-white "
-          }
-          onClick={() => setShowForm((s) => !s)}>
-          {showForm ? "Cancel" : "Create a new assignment"}
-        </button>
-      </div>
+      {type === "instructor" && (
+        <div className='text-center mt-8'>
+          <button
+            className={
+              showForm
+                ? "py-3 px-10 bg-red-500 w-[500px] rounded-lg text-white"
+                : "py-3 px-10 bg-blue-600 w-[500px] rounded-lg text-white "
+            }
+            onClick={() => setShowForm((s) => !s)}>
+            {showForm ? "Cancel" : "Create a new assignment"}
+          </button>
+        </div>
+      )}
     </div>
   );
 }

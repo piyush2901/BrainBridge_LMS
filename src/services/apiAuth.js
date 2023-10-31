@@ -9,6 +9,11 @@ export async function signUp({email, password, type, fullName, department}) {
         type,
         fullName,
         department,
+        courses: [
+          "CSCI-P565 Software Engineering",
+          "CSCI-B505 Applied Algorithms",
+          "CSCI-B565 Data Mining",
+        ],
       },
     },
   });

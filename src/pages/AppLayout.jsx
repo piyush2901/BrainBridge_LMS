@@ -41,7 +41,7 @@ function AppLayout() {
                   Dashboard
                 </Link>
               </div>
-              {userType === "instructor" && (
+              {/* {userType === "instructor" && (
                 <div className='hover:bg-blue-400 active:bg-blue-400 rounded-md'>
                   <Link
                     to='/create_announcement'
@@ -50,8 +50,8 @@ function AppLayout() {
                     Create Announcement
                   </Link>
                 </div>
-              )}
-              {userType !== "instructor" && userType !== "student" && (
+              )} */}
+              {/* {userType !== "instructor" && userType !== "student" && (
                 <div className='hover:bg-blue-400 active:bg-blue-400 rounded-md'>
                   <Link
                     to='/approve_announcements'
@@ -60,7 +60,7 @@ function AppLayout() {
                     Approve Announcements
                   </Link>
                 </div>
-              )}
+              )} */}
               {userType !== "instructor" && userType !== "student" && (
                 <div className='hover:bg-blue-400 active:bg-blue-400 rounded-md'>
                   <Link
@@ -71,7 +71,7 @@ function AppLayout() {
                   </Link>
                 </div>
               )}
-              {userType !== "instructor" && userType !== "student" && (
+              {/* {userType !== "instructor" && userType !== "student" && (
                 <div className='hover:bg-blue-400 active:bg-blue-400 rounded-md'>
                   <Link
                     to='/approve_assignments'
@@ -80,7 +80,7 @@ function AppLayout() {
                     Approve Assignments
                   </Link>
                 </div>
-              )}
+              )} */}
               {(userType === "student" || userType === "instructor") && (
                 <div className='hover:bg-blue-400 active:bg-blue-400 rounded-md'>
                   <Link
@@ -121,7 +121,7 @@ function AppLayout() {
                   </Link>
                 </div>
               )}
-              {userType === "instructor" && (
+              {/* {userType === "instructor" && (
                 <div className='hover:bg-blue-400 active:bg-blue-400 rounded-md'>
                   <Link
                     to='/create_assignment'
@@ -130,7 +130,7 @@ function AppLayout() {
                     Create Assignments
                   </Link>
                 </div>
-              )}
+              )} */}
               {(userType === "student" || userType === "instructor") && (
                 <div className='hover:bg-blue-400 active:bg-blue-400 rounded-md'>
                   <Link

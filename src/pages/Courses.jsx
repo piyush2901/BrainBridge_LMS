@@ -11,8 +11,10 @@ import {useUser} from "../features/user_information/useUser";
 function Courses() {
   const {courses: allCourses, isLoading} = useCourses();
   const [showForm, setShowForm] = useState(false);
+  const [searchCourse, setSearchCourse] = useState("");
+  const [courseSort, setCourseSort] = useState("OlNe");
   const {register, reset, handleSubmit} = useForm();
-  const {fullName} = useUser();
+  const {fullName, type, user, isLoading: isUserLoading} = useUser();
 
   const queryClient = useQueryClient();
   const {mutate} = useMutation({
@@ -31,15 +33,83 @@ function Courses() {
     mutate(data);
   }
 
-  if (isLoading) return <Spinner />;
-  const courses = allCourses.filter((course) => course.instructor === fullName);
-  console.log(courses);
+  if (isLoading || isUserLoading) return <Spinner />;
+
+  let courseToBeDisplayed;
+
+  if (type === "student") {
+    const courseStudentsTaken = allCourses.filter((announcement) =>
+      user.user_metadata.courses.some(
+        (courseObj) => courseObj === announcement.course
+      )
+    );
+    courseToBeDisplayed = courseStudentsTaken;
+  } else if (type === "instructor") {
+    const courses = allCourses.filter(
+      (course) => course.instructor === fullName
+    );
+    courseToBeDisplayed = courses;
+  }
+
+  const handleSearchChange = (event) => {
+    const value = event.target.value;
+    setSearchCourse(value);
+  };
+
+  let ascendingCourses = [...courseToBeDisplayed].sort(
+    (a, b) => new Date(a.created_at) - new Date(b.created_at)
+  );
+  let descendingCourses = [...courseToBeDisplayed].sort(
+    (a, b) => new Date(b.created_at) - new Date(a.created_at)
+  );
+
+  const handleSelectChange = (event) => {
+    setCourseSort(event.target.value);
+  };
+
+  if (courseSort === "OlNe") {
+    courseToBeDisplayed = descendingCourses;
+  }
+
+  if (courseSort === "NeOl") {
+    courseToBeDisplayed = ascendingCourses;
+  }
+
+  if (searchCourse !== "") {
+    const matchedCourses = courseToBeDisplayed.filter((courseObj) =>
+      courseObj.course.toLowerCase().includes(searchCourse.toLowerCase())
+    );
+    courseToBeDisplayed = matchedCourses;
+  }
+
+  console.log(courseSort);
+  console.log(allCourses);
+
   return (
     <div>
       <div>
-        <h1 className='text-center text-2xl font-bold'>My Courses</h1>
+        <h1 className='text-center text-2xl font-bold mb-5'>My Courses</h1>
+        <div className=' flex gap-[200px] '>
+          <div>
+            <label className='mr-6'>Search Courses:</label>
+            <input
+              type='text'
+              className='w-[500px] border-2 mb-6 border-black rounded-md px-4 py-2'
+              placeholder='search course'
+              value={searchCourse}
+              onChange={handleSearchChange}
+            />
+          </div>
+          <select
+            className='border-2 border-black justify-self-start items-self-start px-4 py-2 rounded-lg'
+            value={courseSort}
+            onChange={handleSelectChange}>
+            <option value='OlNe'>Oldest to Newest</option>
+            <option value='NeOl'>Newest to Oldest</option>
+          </select>
+        </div>
         <div>
-          {courses.map((course) => (
+          {courseToBeDisplayed.map((course) => (
             <div
               key={course.id}
               className='flex flex-col gap-3 mb-7 shadow-md p-[20px]'>
@@ -49,11 +119,14 @@ function Courses() {
               </h3>
               <p className='w-3/5'>{course.instructor}</p>
               <p className='w-3/5'>{course.term}</p>
-              <Link to={`${course.id}`}>View Full Course details</Link>
+              <Link className='text-blue-400' to={`${course.id}`}>
+                View Full Course details &#8594;
+              </Link>
             </div>
           ))}
         </div>
       </div>
+
       {showForm && (
         <form onSubmit={handleSubmit(handleCourses)}>
           <h1 className='text-center text-lg mb-4 font-bold'>New Course</h1>
@@ -114,17 +187,19 @@ function Courses() {
           </div>
         </form>
       )}
-      <div className='text-center mt-8'>
-        <button
-          className={
-            showForm
-              ? "py-3 px-10 bg-red-500 w-[500px] rounded-lg text-white"
-              : "py-3 px-10 bg-blue-600 w-[500px] rounded-lg text-white "
-          }
-          onClick={() => setShowForm((s) => !s)}>
-          {showForm ? "Cancel" : "Create a new Course"}
-        </button>
-      </div>
+      {type === "instructor" && (
+        <div className='text-center mt-8'>
+          <button
+            className={
+              showForm
+                ? "py-3 px-10 bg-red-500 w-[500px] rounded-lg text-white"
+                : "py-3 px-10 bg-blue-600 w-[500px] rounded-lg text-white "
+            }
+            onClick={() => setShowForm((s) => !s)}>
+            {showForm ? "Cancel" : "Create a new Course"}
+          </button>
+        </div>
+      )}
     </div>
   );
 }
