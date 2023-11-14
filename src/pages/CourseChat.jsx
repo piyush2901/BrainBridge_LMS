@@ -4,11 +4,50 @@ import Spinner from '../utils/Spinner';
 import User from '../assets/User.png';
 import { useMessages } from '../features/chat/useMessages';
 import dateFormat from "../ui/dateFormatter";
+import {createMessage} from '../services/chat/createMessage';
+// import {useMutation, useQueryClient} from "@tanstack/react-query";
+// import {toast} from "react-hot-toast";
+import {useUser} from "../features/user_information/useUser";
+import {useForm} from "react-hook-form";
+// import {useState} from "react";
+// import {useParams} from "react-router-dom";
+
 
 
 function CourseChat() {
 
     const {messages, isLoading} = useMessages();
+    const {register, reset, handleSubmit} = useForm();
+    const {fullName, type, user, isLoading: isUserLoading} = useUser();
+    
+    const form = document.querySelector('form')
+
+    async function handleMessages() {
+      form.addEventListener('submit', (event) => {
+        event.preventDefault();
+        const formData = new FormData(form);
+        const message = {
+          username : formData.get('username'),
+          content : formData.get('content'),
+        };
+        console.log(message);
+
+        createMessage(message);
+
+      });
+    }
+
+    // const queryClient = useQueryClient();
+    // const {mutate} = useMutation({
+    //   mutationFn: createMessages,
+    //   onSuccess: () => {
+    //   toast.success("Message posted successfully");
+    //   reset();
+    //   },
+    //   onError: (err) => {
+    //     toast.error("Error sending message");
+    //   },
+    //   });
 
     if (isLoading) return <Spinner />;
     
@@ -26,8 +65,8 @@ function CourseChat() {
     >
     Course Chat
     </div>
-    <div class="h-48 md:container mt-4  p-6 bg-slate-100 box-border p-4 h-screen">
-    <div class = "relative box-border p-5 pt-15 overflow-auto overscroll-auto h-full w-full">
+    <div class="relative main-area md:container p-6 mt-4 bg-slate-100 p-4 h-screen">
+    <div  class = "relative box-border overflow-auto overscroll-auto h-full w-full">
     <ul id='msg'>
         {messages.map((message) => (
             <li className ="card" key={message.userid}>
@@ -48,16 +87,23 @@ function CourseChat() {
             </div>
             </li>
         ))}
-    </ul>      
-    {/*<div class="cursor-pointer sticky"><HiChevronDoubleDown style={{marginLeft: '3px'}}/></div>*/}
-            <form autoComplete='off' >
-            <div class=" absolute grid grid-cols-2 gap-4 inset-x-0 bottom-0  bg-slate-200 place-items-stretch items-center justify-stretch flex w-full h-500">
-                <input  type="text" name="message" id="message" class="flex py-3 mt-1 mb-1 rounded-md shadow-sm ring-inset ring-gray-300 focus-within:ring-2 focus-within:ring-inset focus-within:ring-indigo-600 px-5 ml-5 max-w-lg" placeholder="Enter a message"></input>
-                <button type='submit' aria-label='Send' class="flex text-sm mt-1  mb-1 font-semibold leading-6 py-5 text-gray-900 hover:bg-blue-400 active:bg-blue-400 rounded-md items-center max-w-sm"><HiOutlinePaperAirplane style={{justifyContent:'center', alignItems:'center', flex:1, width:'18px', height: '18px'}}/></button>            
-            </div>
+        {/*{setTimeout(() => {
+          element.scrollIntoView({'behavior':'smooth'});
+        },300)} */}
+    </ul> 
 
-            </form>
-        </div>
+    {/*<div class="cursor-pointer sticky"><HiChevronDoubleDown style={{marginLeft: '3px'}}/></div>*/}
+    </div>
+    
+    <form autoComplete='off' class='form'>
+    <div class="grid grid-cols-4 gap-2 flex-row">
+    <input type='text' name='username' style={{padding: '5', alignItems:'center', justifyContent:'center', display:'flex', flexDirection:'row'}} defaultValue={fullName} readOnly/>
+    <input  type="text" required name="content" {...register("content", {required: "This field is required"})}  id="content" class="col-span-2 py-2 mt-2 mb-1 rounded-md shadow-sm ring-inset focus-within:ring-2 focus-within:ring-inset focus-within:ring-indigo-600 px-5 max-w-xl" placeholder="Enter a message"></input>
+    <button type='submit' aria-label='Send' onSubmit={handleMessages()}  class="flex text-sm mt-2 mb-1 font-semibold leading-6 text-gray-900 hover:bg-blue-400 active:bg-blue-400 rounded-md items-center w-10 h-10"><HiOutlinePaperAirplane style={{justifyContent:'center', alignItems:'center', flex:1, width:'18px', height: '18px'}}/></button>            
+    </div>
+    </form>
+
+      
     </div>
       </>
 

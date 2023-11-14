@@ -181,7 +181,7 @@ function Courses() {
                 Cancel
               </button>
               <button className=' py-2 px-4 bg-blue-500 rounded-lg'>
-                Create Coruse
+                Create Course
               </button>
             </div>
           </div>
