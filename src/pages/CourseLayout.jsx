@@ -1,5 +1,12 @@
-import {HiOutlineBookOpen, HiOutlineSquares2X2} from "react-icons/hi2";
+
+import {
+  HiOutlineBookOpen, 
+  HiOutlineSquares2X2, 
+  HiOutlineChatBubbleLeftEllipsis
+} from "react-icons/hi2";
 import {Link, Outlet} from "react-router-dom";
+
+
 
 function CourseLayout() {
   return (
@@ -29,6 +36,15 @@ function CourseLayout() {
             Assignments
           </Link>
         </div>
+        <div className='hover:bg-blue-400 active:bg-blue-400 rounded-md'>
+          <Link
+            className='flex gap-4 justify-center items-center ml-[-23px] py-1.5 '
+            to={"chats"}>
+            <HiOutlineChatBubbleLeftEllipsis />
+            Chat
+          </Link>
+        </div>
+
       </nav>
       <main>
         <Outlet />

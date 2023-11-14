@@ -23,6 +23,7 @@ import ScheduleInstructor from "./pages/ScheduleInstructor";
 import AdminCourses from "./pages/AdminCourses";
 import Course from "./pages/Course";
 import CourseLayout from "./pages/CourseLayout";
+import CourseChat from "./pages/CourseChat";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -48,6 +49,8 @@ function App() {
             <Route path='courses/:id' element={<CourseLayout />}>
               <Route index element={<Navigate replace to='home' />}></Route>
               <Route path='home' element={<Course />}></Route>
+              <Route path='chats' element={<CourseChat />}></Route>
+              
               <Route
                 path='assignments'
                 element={<InstructorAssignment />}></Route>
