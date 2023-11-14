@@ -33,6 +33,7 @@ function CourseChat() {
         console.log(message);
 
         createMessage(message);
+        reset();
 
       });
     }
