@@ -1,13 +1,30 @@
 import User from "../assets/User.png";
+import { HiOutlinePaperAirplane } from 'react-icons/hi2';
 import {useUser} from "../features/user_information/useUser";
 import dateFormat from "../ui/dateFormatter";
-import {useMessages} from "../features/chat/useMessages";
+import {usePeerconnect} from "../features/chat/peerconnect";
 import Spinner from "../utils/Spinner";
-
+import { createpeermessage } from '../services/chat/createpeermessages';
+import { useForm } from 'react-hook-form';
 function ChatBox() {
-  const {messages, isLoading} = useMessages();
+  
+  const { register, reset, handleSubmit, formState } = useForm();
+  const { fullName, type, user, isLoading: isUserLoading } = useUser();
+   const { messages, isLoading } = usePeerconnect();
+  const handleMessages = async (data) => {
+    const message = {
+      username: data.username,
+      content: data.content,
+    
+    };
+    console.log(message);
 
-  if (isLoading) return <Spinner />;
+    await createpeermessage(message); // Wait for the message to be created
+    reset();
+  };
+    if (isLoading) return <Spinner />;
+
+  console.log(messages);
 
   return (
     <div>
@@ -19,7 +36,7 @@ function ChatBox() {
           justifyContent: "center",
           fontSize: "25px",
         }}>
-        Course Chat
+        chat
       </div>
       <div class='mt-6 flex items-center justify-end gap-x-6'>
         <button
@@ -55,13 +72,46 @@ function ChatBox() {
                 </div>
               </li>
             ))}
-            {/*{setTimeout(() => {
-          element.scrollIntoView({'behavior':'smooth'});
-        },300)} */}
+            
           </ul>
-
-          {/*<div class="cursor-pointer sticky"><HiChevronDoubleDown style={{marginLeft: '3px'}}/></div>*/}
         </div>
+        <form autoComplete="off" className="form" onSubmit={handleSubmit(handleMessages)}>
+          <div className="grid grid-cols-4 gap-2 flex-row">
+            <input
+              type="text"
+              name="username"
+              style={{
+                padding: '5',
+                alignItems: 'center',
+                justifyContent: 'center',
+                display: 'flex',
+                flexDirection: 'row',
+              }}
+              defaultValue={fullName}
+              readOnly
+              {...register('username')}
+            />
+            <input
+              type="text"
+              required
+              name="content"
+              {...register('content', { required: 'This field is required' })}
+              id="content"
+              className="col-span-2 py-2 mt-2 mb-1 rounded-md shadow-sm ring-inset focus-within:ring-2 focus-within:ring-inset focus-within:ring-indigo-600 px-5 max-w-xl"
+              placeholder="Enter a message"
+            ></input>
+            <button
+              type="submit"
+              aria-label="Send"
+              className="flex text-sm mt-2 mb-1 font-semibold leading-6 text-gray-900 hover:bg-blue-400 active:bg-blue-400 rounded-md items-center w-10 h-10"
+              disabled={formState.isSubmitting}
+            >
+              <HiOutlinePaperAirplane
+                style={{ justifyContent: 'center', alignItems: 'center', flex: 1, width: '18px', height: '18px' }}
+              />
+            </button>
+          </div>
+        </form>
       </div>
     </div>
   );
