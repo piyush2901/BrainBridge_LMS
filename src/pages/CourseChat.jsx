@@ -13,7 +13,7 @@ function CourseChat() {
   const { fullName, type, user, isLoading: isUserLoading } = useUser();
   const { id } = useParams();
   const { messages, isLoading } = useMessages(id);
-
+  const userType = type || "admin";
   const handleMessages = async (data) => {
     const message = {
       username: data.username,
@@ -61,8 +61,15 @@ function CourseChat() {
                     ></img>
                     <p>{message.username}</p>
                   </div>
+                  {userType === 'instructor' && (
+                       <p> <span className="instructor-label">Instructor</span></p>)}
+                  <div>
+                  <div>
+      
+                  </div>
                   <div className="col-span-2">
                     <p>{message.content}</p>
+                  </div>
                   </div>
                 </div>
                 <div className="col-span-2">
