@@ -1,4 +1,4 @@
-import {useState} from "react";
+import {useEffect, useState} from "react";
 import {useForm} from "react-hook-form";
 import dateFormat from "../ui/dateFormatter";
 import Calendar from "react-calendar";
@@ -14,17 +14,23 @@ import {deleteAssignments} from "../features/Assignments/useDeleteAssignments";
 import {useCourses} from "../features/courses/useAdminCourses";
 import {useParams} from "react-router-dom";
 import {useUser} from "../features/user_information/useUser";
+import {useModal} from "../contexts/ModalProvider";
+import {HiOutlineDocumentArrowDown, HiOutlineXMark} from "react-icons/hi2";
+import Filetype from "../ui/Filetype";
+import {createAssignmentSubmission} from "../services/assignments/createAssignmentSubmission";
 
 function InstructorAssignment() {
   const {courses, isLoading: isCourseLoading} = useCourses();
   const {assignments, isLoading} = useAssignments();
   const [searchAssignment, setSearchAssignment] = useState("");
-  const [showForm, setShowForm] = useState(false);
+  const [showForm, setShowForm] = useState(null);
+
   const [assignmentSort, setAssignmentSort] = useState("");
   const [day, setDay] = useState();
-  const {register, reset, handleSubmit} = useForm();
+  const {register, reset, handleSubmit, setValue} = useForm();
   const {id} = useParams();
   const {user, type, isLoading: isUserLoading} = useUser();
+  const {docOpen, setdocOpen} = useModal();
 
   const queryClient = useQueryClient();
   const {mutate} = useMutation({
@@ -39,6 +45,24 @@ function InstructorAssignment() {
     },
   });
 
+  const {mutate: submissionMutate} = useMutation({
+    mutationFn: createAssignmentSubmission,
+    onSuccess: () => {
+      toast.success("Document Successfully uploaded");
+      queryClient.invalidateQueries({queryKey: ["assignmentSubmission"]});
+      reset();
+    },
+    onError: (err) => {
+      toast.error(err.message);
+    },
+  });
+
+  useEffect(() => {
+    if (day) {
+      setValue("dueDate", moment(day).format("MMMM Do YYYY"));
+    }
+  }, [day, setValue]);
+
   const {mutate: deleteAssgn} = useMutation({
     mutationFn: deleteAssignments,
     onSuccess: () => {
@@ -51,7 +75,9 @@ function InstructorAssignment() {
   });
 
   function handleAssignment(data) {
-    mutate(data);
+    console.log(data.document[0]);
+    console.log(data.document[0].name);
+    mutate({...data, document: data.document[0]});
   }
 
   if (isLoading || isCourseLoading || isUserLoading) return <Spinner />;
@@ -128,12 +154,58 @@ function InstructorAssignment() {
           <h2 className='text-md font-semibold mb-3'>{assignment.course}</h2>
           <div className='mb-6 text-md '>{assignment.description}</div>
           <h2 className='mb-6'>Due Date : {assignment.dueDate}</h2>
+          <div className='mb-6 flex gap-5'>
+            <div
+              className='text-blue-400 '
+              onClick={() =>
+                setdocOpen((prev) =>
+                  prev === assignment.id ? null : assignment.id
+                )
+              }>
+              {assignment.title.slice(0, 20)}....
+            </div>
+            <a
+              href={assignment.document}
+              target='_blank'
+              rel='noopener noreferrer'>
+              <HiOutlineDocumentArrowDown />
+            </a>
+          </div>
+          {docOpen === assignment.id && (
+            <div className='fixed top-0 left-0 bottom-0 right-0'>
+              <div
+                className=' absolute  right-0 py-2 pt-[15px] text-gray-500'
+                onClick={() => setdocOpen(false)}>
+                <HiOutlineXMark size={25} />
+              </div>
+              <div className='h-full mb-5'>
+                <object
+                  data={assignment.document}
+                  type='application/pdf'
+                  className='w-full h-full overflow-scroll'>
+                  <p>
+                    <a href={assignment.document}>Link to the PDF</a>
+                  </p>
+                </object>
+              </div>
+            </div>
+          )}
+
           <div className='flex gap-[650px] mb-6'>
-            <p>
-              created on:
-              <br />
-              {dateFormat(assignment.created_at)}
-            </p>
+            {type === "student" && (
+              <Filetype
+                submissionMutate={submissionMutate}
+                assignment={assignment}
+              />
+            )}
+
+            {type === "instructor" && (
+              <p>
+                created on:
+                <br />
+                {dateFormat(assignment.created_at)}
+              </p>
+            )}
             {type === "instructor" && (
               <button
                 onClick={() => {
@@ -179,6 +251,10 @@ function InstructorAssignment() {
                 placeholder='Enter the description'
               />
             </div>
+            <div className='flex gap-6'>
+              <label>Assignment :</label>
+              <input className='' type='file' {...register("document")} />
+            </div>
             <div>
               <div className='ml-5'>
                 <Calendar onChange={(e) => setDay(e)} value={day} />
@@ -189,6 +265,7 @@ function InstructorAssignment() {
                 type='text'
                 value={moment(day).format("MMMM Do YYYY")}
                 {...register("dueDate", {required: "This field is required"})}
+                readOnly
               />
             </div>
             <div className='flex gap-6 justify-end w-[450px] mt-3 text-white'>
